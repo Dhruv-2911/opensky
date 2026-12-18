@@ -194,6 +194,20 @@ test("a typed model name is tested by itself, whatever the server lists", async 
   );
 });
 
+// Some services answer the model list with an error, such as one that only
+// offers chat. They still answered, so this leads to the name too.
+test("a server that won’t list its models still lets people type a name", async () => {
+  for (const status of [400, 422, 500])
+    await assert.rejects(
+      inspectServer("https://api.example.com/v1", "synthetic", async (url) => {
+        assert(url.endsWith("/models"), url);
+        return Response.json({ error: { message: "synthetic" } }, { status });
+      }),
+      /type its name/,
+      String(status),
+    );
+});
+
 test("a model is offered only after a complete, usable answer", async () => {
   const reply = (choice, rest) => ({
     choices: [{ message: { content: "Red, blue" }, ...choice }],

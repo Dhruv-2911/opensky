@@ -210,7 +210,8 @@ async function inspectServer(address, key, request = fetch, name = "") {
   const list = await serverRequest(root, listPath, key, request).catch(
     (error) => {
       if (error instanceof Refused) throw error;
-      if ([404, 405, 501].includes(error.status)) return {};
+      // It answered, just not with a list. Lead to the name.
+      if (error.status) return {};
       throw new Refused("No answer from this address.");
     },
   );
